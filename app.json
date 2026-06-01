@@ -27,7 +27,10 @@
   "ios": {
     "icon": "./assets/images/app-icon-ios.png",
     "supportsTablet": true,
-    "bundleIdentifier": "com.closetapp"
+    "bundleIdentifier": "com.closetapp",
+    "infoPlist": {
+      "NSLocationWhenInUseUsageDescription": "We use your location to check the weather and suggest the perfect outfit for today."
+    }
   },
   "web": {
     "favicon": "./assets/images/app-icon-web-favicon.png",
