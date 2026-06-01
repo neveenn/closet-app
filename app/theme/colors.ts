@@ -1,85 +1,48 @@
 const palette = {
+  // Neutrals — warm off-white base
   neutral100: "#FFFFFF",
-  neutral200: "#F4F2F1",
-  neutral300: "#D7CEC9",
-  neutral400: "#B6ACA6",
-  neutral500: "#978F8A",
-  neutral600: "#564E4A",
-  neutral700: "#3C3836",
-  neutral800: "#191015",
+  neutral200: "#FAF8F5",
+  neutral300: "#F0EDE8",
+  neutral400: "#D9D3CC",
+  neutral500: "#A89E96",
+  neutral600: "#6B6460",
+  neutral700: "#3D3835",
+  neutral800: "#1A1614",
   neutral900: "#000000",
 
-  primary100: "#F4E0D9",
-  primary200: "#E8C1B4",
-  primary300: "#DDA28E",
-  primary400: "#D28468",
-  primary500: "#C76542",
-  primary600: "#A54F31",
+  // Primary — warm gold/champagne
+  primary100: "#FDF6E8",
+  primary200: "#F9E8C0",
+  primary300: "#F2D48A",
+  primary400: "#E8BE55",
+  primary500: "#C9A84C",
+  primary600: "#A07830",
 
-  secondary100: "#DCDDE9",
-  secondary200: "#BCC0D6",
-  secondary300: "#9196B9",
-  secondary400: "#626894",
-  secondary500: "#41476E",
+  // Accent — soft blush
+  accent100: "#FDEEF0",
+  accent200: "#F9D4DA",
+  accent300: "#F0A8B4",
+  accent400: "#E07A8F",
+  accent500: "#C85470",
 
-  accent100: "#FFEED4",
-  accent200: "#FFE1B2",
-  accent300: "#FDD495",
-  accent400: "#FBC878",
-  accent500: "#FFBB50",
-
+  // Status
   angry100: "#F2D6CD",
   angry500: "#C03403",
 
-  overlay20: "rgba(25, 16, 21, 0.2)",
-  overlay50: "rgba(25, 16, 21, 0.5)",
+  overlay20: "rgba(26, 22, 20, 0.2)",
+  overlay50: "rgba(26, 22, 20, 0.5)",
 } as const
 
 export const colors = {
-  /**
-   * The palette is available to use, but prefer using the name.
-   * This is only included for rare, one-off cases. Try to use
-   * semantic names as much as possible.
-   */
   palette,
-  /**
-   * A helper for making something see-thru.
-   */
   transparent: "rgba(0, 0, 0, 0)",
-  /**
-   * The default text color in many components.
-   */
   text: palette.neutral800,
-  /**
-   * Secondary text information.
-   */
   textDim: palette.neutral600,
-  /**
-   * The default color of the screen background.
-   */
   background: palette.neutral200,
-  /**
-   * The default border color.
-   */
   border: palette.neutral400,
-  /**
-   * The main tinting color.
-   */
   tint: palette.primary500,
-  /**
-   * The inactive tinting color.
-   */
-  tintInactive: palette.neutral300,
-  /**
-   * A subtle color used for lines.
-   */
+  tintInactive: palette.neutral400,
   separator: palette.neutral300,
-  /**
-   * Error messages.
-   */
   error: palette.angry500,
-  /**
-   * Error Background.
-   */
   errorBackground: palette.angry100,
 } as const

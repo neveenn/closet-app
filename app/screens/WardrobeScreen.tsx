@@ -100,7 +100,7 @@ export const WardrobeScreen: FC = () => {
       })
 
       const aiData = await response.json()
-      console.log("AI response:", JSON.stringify(aiData))  // add this
+      console.log("AI response:", JSON.stringify(aiData))  
       const raw = aiData.content[0].text.replace(/```json|```/g, "").trim()
       const tags = JSON.parse(raw)
 
@@ -180,54 +180,66 @@ function decode(base64: string): Uint8Array {
 }
 
 const styles = StyleSheet.create({
-  container: { 
-    flex: 1, 
-    backgroundColor: "#f5f5f5", 
-    paddingTop: 60 
+  container: { flex: 1, backgroundColor: "#F5F1EB", paddingTop: 60 },
+  title: {
+    fontSize: 32,
+    fontFamily: "playfairBold",
+    paddingHorizontal: 20,
+    marginBottom: 20,
+    color: "#1A1614",
+    letterSpacing: 0.5,
   },
-  title: { 
-    fontSize: 28, 
-    fontWeight: "700", 
-    paddingHorizontal: 16, 
-    marginBottom: 16 
+  card: {
+    flex: 1,
+    maxWidth: "50%",  
+    margin: 8,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    overflow: "hidden",
+    shadowColor: "#1A1614",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  card: { 
-    flex: 1, 
-    margin: 8, 
-    backgroundColor: "#fff", 
-    borderRadius: 12, 
-    overflow: "hidden" 
+  image: { width: "100%", aspectRatio: 1 },
+  label: {
+    fontSize: 13,
+    fontFamily: "nunitoBold",
+    padding: 10,
+    paddingBottom: 2,
+    color: "#1A1614",
   },
-  image: {
-     width: "100%", 
-     aspectRatio: 1 
-    },
-  label: { 
-    fontSize: 14, 
-    fontWeight: "600", 
-    padding: 8, 
-    paddingBottom: 2 
+  sub: {
+    fontSize: 11,
+    fontFamily: "nunitoRegular",
+    color: "#A89E96",
+    paddingHorizontal: 10,
+    paddingBottom: 10,
+    textTransform: "capitalize",
   },
-  sub: { 
-    fontSize: 12, 
-    color: "#888", 
-    paddingHorizontal: 8, 
-    paddingBottom: 8 
-  },
-  empty: { 
-    textAlign: "center", 
-    color: "#aaa", 
-    marginTop: 80, 
-    fontSize: 16 
+  empty: {
+    textAlign: "center",
+    color: "#A89E96",
+    marginTop: 80,
+    fontSize: 15,
+    fontFamily: "nunitoRegular",
   },
   fab: {
-    position: "absolute", bottom: 32, right: 24,
-    width: 56, height: 56, borderRadius: 28,
-    backgroundColor: "#000", justifyContent: "center", alignItems: "center",
+    position: "absolute",
+    bottom: 32,
+    right: 24,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: "#1A1614",
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#1A1614",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  fabText: { 
-    color: "#fff", 
-    fontSize: 28, 
-    lineHeight: 32 
-  },
+  fabText: { color: "#fff", fontSize: 28, lineHeight: 32 },
 })

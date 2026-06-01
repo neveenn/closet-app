@@ -190,97 +190,108 @@ function weatherCodeToCondition(code: number): string {
 }
 
 const styles = StyleSheet.create({
-  container: { 
-    flex: 1, 
-    backgroundColor: "#f5f5f5" 
-  },
-  content: {
-     padding: 24, 
-    paddingTop: 60 
-  },
-  title: { 
-  fontSize: 28, 
-  fontWeight: "700", 
-  marginBottom: 24 
-},
-  weatherCard: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 24,
-    alignItems: "center",
+  container: { flex: 1, backgroundColor: "#F5F1EB"},
+  content: { padding: 24, paddingTop: 60 },
+  title: {
+    fontSize: 32,
+    fontFamily: "playfairBold",
     marginBottom: 24,
+    color: "#1A1614",
+    letterSpacing: 0.5,
   },
-  weatherTemp: { 
-    fontSize: 56, 
-    fontWeight: "700" 
+  weatherCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    padding: 28,
+    alignItems: "center",
+    marginBottom: 20,
+    shadowColor: "#1A1614",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 2,
   },
-  weatherCondition: { 
-    fontSize: 18, 
-    color: "#666", 
-    marginTop: 4, 
-    textTransform: "capitalize" 
+  weatherTemp: {
+    fontSize: 64,
+    fontFamily: "playfairBold",
+    color: "#1A1614",
+    lineHeight: 72,
+  },
+  weatherCondition: {
+    fontSize: 16,
+    fontFamily: "nunitoRegular",
+    color: "#A89E96",
+    marginTop: 4,
+    textTransform: "capitalize",
   },
   button: {
-    backgroundColor: "#000",
-    borderRadius: 14,
-    padding: 18,
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  buttonDisabled: { 
-    backgroundColor: "#ccc" 
-  },
-  buttonText: { 
-    color: "#fff", 
-    fontSize: 18, 
-    fontWeight: "600" 
-  },
-  hint: {
-     textAlign: "center", 
-     color: "#aaa", 
-     fontSize: 14, 
-     marginBottom: 24 
-    },
-  error: {
-     color: "red", 
-     textAlign: "center", 
-     marginBottom: 16 
-    },
-  suggestionCard: {
-    backgroundColor: "#fff",
+    backgroundColor: "#1A1614",
     borderRadius: 16,
     padding: 20,
+    alignItems: "center",
+    marginBottom: 16,
+    shadowColor: "#1A1614",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  buttonDisabled: { backgroundColor: "#D9D3CC" },
+  buttonText: {
+    color: "#fff",
+    fontSize: 17,
+    fontFamily: "nunitoBold",
+    letterSpacing: 0.3,
+  },
+  hint: {
+    textAlign: "center",
+    color: "#A89E96",
+    fontSize: 14,
+    fontFamily: "nunitoRegular",
+    marginBottom: 24,
+  },
+  error: {
+    color: "#C03403",
+    textAlign: "center",
+    marginBottom: 16,
+    fontFamily: "nunitoRegular",
+  },
+  suggestionCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    padding: 22,
     marginTop: 8,
+    shadowColor: "#1A1614",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 2,
   },
-  outfitName: { 
-    fontSize: 20, 
-    fontWeight: "700", 
-    marginBottom: 8 
+  outfitName: {
+    fontSize: 22,
+    fontFamily: "playfairBold",
+    color: "#1A1614",
+    marginBottom: 8,
   },
-  explanation: { 
-    fontSize: 15, 
-    color: "#555", 
-    lineHeight: 22, 
-    marginBottom: 16 
+  explanation: {
+    fontSize: 15,
+    fontFamily: "nunitoRegular",
+    color: "#6B6460",
+    lineHeight: 24,
+    marginBottom: 20,
   },
-  garmentRow: { 
-    flexDirection: "row", 
-    flexWrap: "wrap", 
-    gap: 12 
-  },
-  garmentItem: { 
-    alignItems: "center", 
-    width: 80 
-  },
+  garmentRow: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  garmentItem: { alignItems: "center", width: 80 },
   garmentImage: {
-     width: 80, 
-     height: 80, 
-     borderRadius: 10 
-    },
+    width: 80,
+    height: 80,
+    borderRadius: 12,
+  },
   garmentLabel: {
-     fontSize: 11, 
-     color: "#666", 
-     marginTop: 4, 
-     textAlign: "center" 
-    },
+    fontSize: 11,
+    fontFamily: "nunitoRegular",
+    color: "#A89E96",
+    marginTop: 6,
+    textAlign: "center",
+  },
 })
