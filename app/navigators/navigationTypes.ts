@@ -6,6 +6,8 @@ export type AppStackParamList = {
   Wardrobe: undefined
   Outfits: undefined
   Today: undefined
+  Plan: undefined
+  Me: undefined
 }
 
 export type AppStackScreenProps<T extends keyof AppStackParamList> = NativeStackScreenProps<AppStackParamList, T>

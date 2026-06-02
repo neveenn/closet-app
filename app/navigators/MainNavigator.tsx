@@ -3,11 +3,15 @@ import { Ionicons } from "@expo/vector-icons"
 import { WardrobeScreen } from "@/screens/WardrobeScreen"
 import { OutfitsScreen } from "@/screens/OutfitsScreen"
 import { TodayScreen } from "@/screens/TodayScreen"
+import { PlanScreen } from "@/screens/PlanScreen"
+import { MeScreen } from "@/screens/MeScreen"
 
 export type MainTabParamList = {
   Wardrobe: undefined
   Outfits: undefined
   Today: undefined
+  Plan: undefined
+  Me: undefined
 }
 
 const Tab = createBottomTabNavigator<MainTabParamList>()
@@ -37,6 +41,8 @@ export const MainNavigator = () => {
             Wardrobe: "shirt-outline",
             Outfits: "albums-outline",
             Today: "partly-sunny-outline",
+            Plan: "calendar-outline",
+            Me: "person-outline",
           }
           return <Ionicons name={icons[route.name]} size={22} color={color} />
         },
@@ -45,6 +51,8 @@ export const MainNavigator = () => {
       <Tab.Screen name="Wardrobe" component={WardrobeScreen} />
       <Tab.Screen name="Outfits" component={OutfitsScreen} />
       <Tab.Screen name="Today" component={TodayScreen} />
+      <Tab.Screen name="Plan" component={PlanScreen} />
+      <Tab.Screen name="Me" component={MeScreen}/>
     </Tab.Navigator>
   )
 }
