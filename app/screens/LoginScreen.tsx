@@ -1,140 +1,193 @@
-import { ComponentType, FC, useEffect, useMemo, useRef, useState } from "react"
-// eslint-disable-next-line no-restricted-imports
-import { TextInput, TextStyle, ViewStyle } from "react-native"
-
-import { Button } from "@/components/Button"
-import { PressableIcon } from "@/components/Icon"
-import { Screen } from "@/components/Screen"
-import { Text } from "@/components/Text"
-import { TextField, type TextFieldAccessoryProps } from "@/components/TextField"
+import { FC, useState } from "react"
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native"
+import { useNavigation } from "@react-navigation/native"
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { useAuth } from "@/context/AuthContext"
-import type { AppStackScreenProps } from "@/navigators/navigationTypes"
-import { useAppTheme } from "@/theme/context"
-import type { ThemedStyle } from "@/theme/types"
+import type { AppStackParamList } from "@/navigators/navigationTypes"
 
-interface LoginScreenProps extends AppStackScreenProps<"Login"> {}
+type NavigationProp = NativeStackNavigationProp<AppStackParamList>
 
-export const LoginScreen: FC<LoginScreenProps> = () => {
-  const authPasswordInput = useRef<TextInput>(null)
+export const LoginScreen: FC = () => {
+  const navigation = useNavigation<NavigationProp>()
+  const { login } = useAuth()
 
-  const [authPassword, setAuthPassword] = useState("")
-  const [isAuthPasswordHidden, setIsAuthPasswordHidden] = useState(true)
-  const [isSubmitted, setIsSubmitted] = useState(false)
-  const [attemptsCount, setAttemptsCount] = useState(0)
-  const { authEmail, setAuthEmail, validationError, login: signIn } = useAuth()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const {
-    themed,
-    theme: { colors },
-  } = useAppTheme()
+  const handleLogin = async () => {
+    setError(null)
 
-  const error = isSubmitted ? validationError : ""
-  async function login() {
-    setIsSubmitted(true)
-    setAttemptsCount(attemptsCount + 1)
-  
-    if (validationError) return
-  
-    const error = await signIn(authEmail!, authPassword)
-    if (error) {
-      setAttemptsCount(attemptsCount + 1)
+    if (!email || !password) {
+      setError("Please fill in all fields.")
       return
     }
-  
-    setIsSubmitted(false)
-    setAuthPassword("")
+
+    setLoading(true)
+    const loginError = await login(email, password)
+    if (loginError) {
+      setError(loginError)
+    }
+    setLoading(false)
   }
-  const PasswordRightAccessory: ComponentType<TextFieldAccessoryProps> = useMemo(
-    () =>
-      function PasswordRightAccessory(props: TextFieldAccessoryProps) {
-        return (
-          <PressableIcon
-            icon={isAuthPasswordHidden ? "view" : "hidden"}
-            color={colors.palette.neutral800}
-            containerStyle={props.style}
-            size={20}
-            onPress={() => setIsAuthPasswordHidden(!isAuthPasswordHidden)}
-          />
-        )
-      },
-    [isAuthPasswordHidden, colors.palette.neutral800],
-  )
 
   return (
-    <Screen
-      preset="auto"
-      contentContainerStyle={themed($screenContentContainer)}
-      safeAreaEdges={["top", "bottom"]}
-    >
-      <Text testID="login-heading" tx="loginScreen:logIn" preset="heading" style={themed($logIn)} />
-      <Text tx="loginScreen:enterDetails" preset="subheading" style={themed($enterDetails)} />
-      {attemptsCount > 2 && (
-        <Text tx="loginScreen:hint" size="sm" weight="light" style={themed($hint)} />
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.header}>
+        <Text style={styles.brand}>ChicWhirl</Text>
+        <Text style={styles.tagline}>the art of curated style</Text>
+      </View>
+
+      <Text style={styles.title}>Welcome Back</Text>
+      <Text style={styles.subtitle}>Sign in to your wardrobe</Text>
+
+      {error && (
+        <View style={styles.errorBox}>
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
       )}
 
-      <TextField
-        value={authEmail}
-        onChangeText={setAuthEmail}
-        containerStyle={themed($textField)}
-        autoCapitalize="none"
-        autoComplete="email"
-        autoCorrect={false}
-        keyboardType="email-address"
-        labelTx="loginScreen:emailFieldLabel"
-        placeholderTx="loginScreen:emailFieldPlaceholder"
-        helper={error}
-        status={error ? "error" : undefined}
-        onSubmitEditing={() => authPasswordInput.current?.focus()}
-      />
+      <View style={styles.form}>
+        <Text style={styles.label}>Email Address</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="name@example.com"
+          placeholderTextColor="#D9D3CC"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          autoCorrect={false}
+        />
 
-      <TextField
-        ref={authPasswordInput}
-        value={authPassword}
-        onChangeText={setAuthPassword}
-        containerStyle={themed($textField)}
-        autoCapitalize="none"
-        autoComplete="password"
-        autoCorrect={false}
-        secureTextEntry={isAuthPasswordHidden}
-        labelTx="loginScreen:passwordFieldLabel"
-        placeholderTx="loginScreen:passwordFieldPlaceholder"
-        onSubmitEditing={login}
-        RightAccessory={PasswordRightAccessory}
-      />
+        <Text style={styles.label}>Password</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="••••••••"
+          placeholderTextColor="#D9D3CC"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+        />
+      </View>
 
-      <Button
-        testID="login-button"
-        tx="loginScreen:tapToLogIn"
-        style={themed($tapButton)}
-        preset="reversed"
-        onPress={login}
-      />
-    </Screen>
+      <Pressable
+        style={[styles.button, loading && styles.buttonDisabled]}
+        onPress={handleLogin}
+        disabled={loading}
+      >
+        {loading
+          ? <ActivityIndicator color="#fff" />
+          : <Text style={styles.buttonText}>Sign In</Text>
+        }
+      </Pressable>
+
+      <Pressable onPress={() => navigation.navigate("Signup")}>
+        <Text style={styles.signupLink}>
+          Don't have an account? <Text style={styles.signupLinkBold}>Create one</Text>
+        </Text>
+      </Pressable>
+    </ScrollView>
   )
 }
 
-const $screenContentContainer: ThemedStyle<ViewStyle> = ({ spacing }) => ({
-  paddingVertical: spacing.xxl,
-  paddingHorizontal: spacing.lg,
-})
-
-const $logIn: ThemedStyle<TextStyle> = ({ spacing }) => ({
-  marginBottom: spacing.sm,
-})
-
-const $enterDetails: ThemedStyle<TextStyle> = ({ spacing }) => ({
-  marginBottom: spacing.lg,
-})
-
-const $hint: ThemedStyle<TextStyle> = ({ colors, spacing }) => ({
-  color: colors.tint,
-  marginBottom: spacing.md,
-})
-
-const $textField: ThemedStyle<ViewStyle> = ({ spacing }) => ({
-  marginBottom: spacing.lg,
-})
-
-const $tapButton: ThemedStyle<ViewStyle> = ({ spacing }) => ({
-  marginTop: spacing.xs,
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#F5F1EB" },
+  content: { padding: 24, paddingTop: 80, paddingBottom: 40 },
+  header: { alignItems: "center", marginBottom: 48 },
+  brand: {
+    fontSize: 42,
+    fontFamily: "playfairBold",
+    color: "#1A1614",
+    letterSpacing: 1,
+  },
+  tagline: {
+    fontSize: 13,
+    fontFamily: "nunitoRegular",
+    color: "#A89E96",
+    fontStyle: "italic",
+    letterSpacing: 1,
+    marginTop: 4,
+  },
+  title: {
+    fontSize: 28,
+    fontFamily: "playfairBold",
+    color: "#1A1614",
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontSize: 15,
+    fontFamily: "nunitoRegular",
+    color: "#A89E96",
+    marginBottom: 32,
+  },
+  errorBox: {
+    backgroundColor: "#F2D6CD",
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 20,
+  },
+  errorText: {
+    fontSize: 14,
+    fontFamily: "nunitoRegular",
+    color: "#C03403",
+  },
+  form: { marginBottom: 24 },
+  label: {
+    fontSize: 12,
+    fontFamily: "nunitoBold",
+    color: "#6B6460",
+    textTransform: "uppercase",
+    letterSpacing: 1,
+    marginBottom: 8,
+    marginTop: 16,
+  },
+  input: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    padding: 16,
+    fontSize: 16,
+    fontFamily: "nunitoRegular",
+    color: "#1A1614",
+    borderWidth: 1,
+    borderColor: "#F0EDE8",
+  },
+  button: {
+    backgroundColor: "#1A1614",
+    borderRadius: 16,
+    padding: 20,
+    alignItems: "center",
+    marginBottom: 24,
+    shadowColor: "#1A1614",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  buttonDisabled: { backgroundColor: "#D9D3CC" },
+  buttonText: {
+    color: "#fff",
+    fontSize: 17,
+    fontFamily: "nunitoBold",
+    letterSpacing: 0.3,
+  },
+  signupLink: {
+    textAlign: "center",
+    fontSize: 14,
+    fontFamily: "nunitoRegular",
+    color: "#A89E96",
+  },
+  signupLinkBold: {
+    fontFamily: "nunitoBold",
+    color: "#1A1614",
+  },
 })

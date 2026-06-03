@@ -2,6 +2,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack"
 
 export type AppStackParamList = {
   Login: undefined
+  Signup: undefined
   Main: undefined
   Wardrobe: undefined
   Outfits: undefined

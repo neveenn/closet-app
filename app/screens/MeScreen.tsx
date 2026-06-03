@@ -154,7 +154,10 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  statItem: { flex: 1, alignItems: "center" },
+  statItem: { 
+    flex: 1, 
+    alignItems: "center" 
+  },
   statNumber: {
     fontSize: 24,
     fontFamily: "playfairBold",

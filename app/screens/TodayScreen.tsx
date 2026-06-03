@@ -76,7 +76,7 @@ export const TodayScreen: FC = () => {
     if (!weather || garments.length === 0) return
     setLoading(true)
     setSuggestion(null)
-
+  
     const wardrobeSummary = garments.map((g) => ({
       id: g.id,
       name: g.name,
@@ -84,42 +84,21 @@ export const TodayScreen: FC = () => {
       color: g.color,
       tags: g.tags,
     }))
-
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": process.env.EXPO_PUBLIC_ANTHROPIC_API_KEY!,
-        "anthropic-version": "2023-06-01",
+  
+    const { data, error } = await supabase.functions.invoke("stylist", {
+      body: {
+        weather,
+        wardrobe: wardrobeSummary,
       },
-      body: JSON.stringify({
-        model: "claude-sonnet-4-6",
-        max_tokens: 500,
-        messages: [
-          {
-            role: "user",
-            content: `You are a personal stylist. The weather today is ${weather.temperature}°F and ${weather.condition}.
-
-Here is the user's wardrobe:
-${JSON.stringify(wardrobeSummary, null, 2)}
-
-Pick the best outfit for today's weather and respond with ONLY a JSON object, no other text:
-{
-  "outfit_name": "a creative name for this outfit",
-  "garment_ids": ["id1", "id2"],
-  "explanation": "a short friendly explanation of why this outfit works for today's weather"
-}
-
-Only include garment IDs that exist in the wardrobe above.`,
-          },
-        ],
-      }),
     })
-
-    const aiData = await response.json()
-    const raw = aiData.content[0].text.replace(/```json|```/g, "").trim()
-    const parsed = JSON.parse(raw)
-    setSuggestion(parsed)
+  
+    if (error) {
+      console.error("Function error:", error)
+      setLoading(false)
+      return
+    }
+  
+    setSuggestion(data)
     setLoading(false)
   }
 

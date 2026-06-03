@@ -14,6 +14,7 @@ import { LoginScreen } from "@/screens/LoginScreen"
 import { useAppTheme } from "@/theme/context"
 import type { AppStackParamList, NavigationProps } from "./navigationTypes"
 import { navigationRef, useBackButtonHandler } from "./navigationUtilities"
+import { SignupScreen } from "@/screens/SignupScreen"
 
 /**
  * This is a list of all the route names that will exit the app if the back button
@@ -49,6 +50,7 @@ const AppStack = () => {
       ) : (
         <>
           <Stack.Screen name="Login" component={LoginScreen} />
+          <Stack.Screen name="Signup" component={SignupScreen}/>
         </>
       )}
     </Stack.Navigator>

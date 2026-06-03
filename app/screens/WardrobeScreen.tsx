@@ -60,49 +60,15 @@ export const WardrobeScreen: FC = () => {
     setUploading(true)
 
     try {
-      // 1. Ask Claude to tag the image
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": process.env.EXPO_PUBLIC_ANTHROPIC_API_KEY!,
-          "anthropic-version": "2023-06-01",
-        },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-6",
-          max_tokens: 300,
-          messages: [
-            {
-              role: "user",
-              content: [
-                {
-                  type: "image",
-                  source: {
-                    type: "base64",
-                    media_type: asset.mimeType as "image/jpeg" | "image/png" | "image/webp" | "image/gif",
-                    data: asset.base64,
-                  },
-                },
-                {
-                  type: "text",
-                  text: `Analyze this clothing item and respond with ONLY a JSON object, no other text:
-{
-  "name": "short name for the item",
-  "category": "one of: tops, bottoms, shoes, outerwear, accessories, dresses",
-  "color": "primary color",
-  "tags": ["tag1", "tag2", "tag3"]
-}`,
-                },
-              ],
-            },
-          ],
-        }),
-      })
+// 1. Ask Claude to tag the image via Edge Function
+const { data: tags, error: fnError } = await supabase.functions.invoke("tag-garment", {
+  body: {
+    base64: asset.base64,
+    mimeType: asset.mimeType,
+  },
+})
 
-      const aiData = await response.json()
-      console.log("AI response:", JSON.stringify(aiData))  
-      const raw = aiData.content[0].text.replace(/```json|```/g, "").trim()
-      const tags = JSON.parse(raw)
+if (fnError) throw fnError
 
       // 2. Upload image to Supabase storage
       const { data: { user } } = await supabase.auth.getUser()
