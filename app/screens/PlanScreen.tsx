@@ -25,12 +25,6 @@ interface Outfit {
   garment_ids: string[]
 }
 
-interface PlannedDay {
-  date: string
-  outfit_id: string | null
-  outfit?: Outfit
-}
-
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -64,19 +58,61 @@ export const PlanScreen: FC = () => {
 
   const fetchData = async () => {
     setLoading(true)
-    const [outfitsRes, garmentsRes] = await Promise.all([
+    const { data: { user } } = await supabase.auth.getUser()
+
+    const [outfitsRes, garmentsRes, planRes] = await Promise.all([
       supabase.from("outfits").select("*"),
       supabase.from("garments").select("id, image_url, name, category"),
+      supabase
+        .from("planned_outfits")
+        .select("outfit_id, planned_date")
+        .eq("user_id", user!.id),
     ])
+
     if (!outfitsRes.error) setOutfits(outfitsRes.data)
     if (!garmentsRes.error) setGarments(garmentsRes.data)
+    if (!planRes.error) {
+      const planMap: Record<string, string> = {}
+      planRes.data.forEach((p) => {
+        planMap[p.planned_date] = p.outfit_id
+      })
+      setPlan(planMap)
+    }
+
     setLoading(false)
   }
 
-  const assignOutfit = (outfitId: string) => {
+  const assignOutfit = async (outfitId: string) => {
     if (!selectedDate) return
+
+    const { data: { user } } = await supabase.auth.getUser()
+
+    await supabase
+      .from("planned_outfits")
+      .upsert({
+        user_id: user!.id,
+        outfit_id: outfitId,
+        planned_date: selectedDate,
+      }, { onConflict: "user_id,planned_date" })
+
     setPlan((prev) => ({ ...prev, [selectedDate]: outfitId }))
     setModalVisible(false)
+  }
+
+  const removeOutfit = async (date: string) => {
+    const { data: { user } } = await supabase.auth.getUser()
+
+    await supabase
+      .from("planned_outfits")
+      .delete()
+      .eq("user_id", user!.id)
+      .eq("planned_date", date)
+
+    setPlan((prev) => {
+      const updated = { ...prev }
+      delete updated[date]
+      return updated
+    })
   }
 
   const getOutfitForDate = (date: string): Outfit | undefined => {
@@ -113,8 +149,9 @@ export const PlanScreen: FC = () => {
                   setSelectedDate(dateStr)
                   setModalVisible(true)
                 }}
+                onLongPress={() => outfit && removeOutfit(dateStr)}
               >
-                <View style={[styles.dateBadge, today && styles.todayBadge]}>
+                <View style={styles.dateBadge}>
                   <Text style={[styles.dayText, today && styles.todayText]}>
                     {DAYS[item.getDay()]}
                   </Text>
@@ -137,11 +174,18 @@ export const PlanScreen: FC = () => {
                         />
                       ))}
                     </View>
-                    <Text style={styles.outfitName}>{outfit.name}</Text>
+                    <Text style={[styles.outfitName, today && styles.todayText]}>
+                      {outfit.name}
+                    </Text>
+                    <Text style={[styles.holdText, today && styles.todaySubText]}>
+                      Hold to remove
+                    </Text>
                   </View>
                 ) : (
                   <View style={styles.emptyOutfit}>
-                    <Text style={styles.emptyText}>Tap to plan</Text>
+                    <Text style={[styles.emptyText, today && styles.todaySubText]}>
+                      Tap to plan
+                    </Text>
                   </View>
                 )}
               </Pressable>
@@ -150,7 +194,6 @@ export const PlanScreen: FC = () => {
         />
       )}
 
-      {/* Outfit Picker Modal */}
       <Modal visible={modalVisible} animationType="slide" presentationStyle="pageSheet">
         <View style={styles.modal}>
           <View style={styles.modalHeader}>
@@ -218,14 +261,11 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  todayCard: {
-    backgroundColor: "#1A1614",
+  todayCard: { backgroundColor: "#1A1614" },
+  dateBadge: { 
+    width: 52, 
+    alignItems: "center" 
   },
-  dateBadge: {
-    width: 52,
-    alignItems: "center",
-  },
-  todayBadge: {},
   dayText: {
     fontSize: 11,
     fontFamily: "nunitoSemiBold",
@@ -247,13 +287,28 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   todayText: { color: "#FFFFFF" },
+  todaySubText: { color: "#A89E96" },
   outfitPreview: { flex: 1 },
-  pieceRow: { flexDirection: "row", gap: 6, marginBottom: 6 },
-  pieceImage: { width: 48, height: 48, borderRadius: 8 },
+  pieceRow: { 
+    flexDirection: "row", 
+    gap: 6, 
+    marginBottom: 4 
+  },
+  pieceImage: { 
+    width: 48, 
+    height: 48, 
+    borderRadius: 8 
+  },
   outfitName: {
     fontSize: 13,
     fontFamily: "nunitoSemiBold",
     color: "#1A1614",
+  },
+  holdText: {
+    fontSize: 10,
+    fontFamily: "nunitoRegular",
+    color: "#D9D3CC",
+    marginTop: 2,
   },
   emptyOutfit: { flex: 1, justifyContent: "center" },
   emptyText: {
@@ -303,8 +358,15 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  optionImages: { flexDirection: "row", gap: 4 },
-  optionImage: { width: 52, height: 52, borderRadius: 8 },
+  optionImages: { 
+  flexDirection: "row", 
+  gap: 4 
+},
+  optionImage: { 
+    width: 52, 
+    height: 52, 
+    borderRadius: 8 
+  },
   optionName: {
     fontSize: 16,
     fontFamily: "playfairBold",
